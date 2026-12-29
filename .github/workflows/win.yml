@@ -112,8 +112,8 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ${{ env.TBUILD }}\ThirdParty
-          key: ${{ runner.OS }}-${{ runner.arch }}-third-party-v2-${{ env.CACHE_KEY }}
-          restore-keys: ${{ runner.OS }}-${{ runner.arch }}-third-party-v2-
+          key: ${{ runner.OS }}-${{ runner.arch }}-third-party-v3-${{ env.CACHE_KEY }}
+          restore-keys: ${{ runner.OS }}-${{ runner.arch }}-third-party-v3-
 
       - name: Libraries cache.
         id: cache-libs
@@ -125,8 +125,8 @@ jobs:
             !${{ env.LibrariesPath }}\[qQ]t[_-]*
             ${{ env.LibrariesPath }}\cache_keys\*
             !${{ env.LibrariesPath }}\cache_keys\[qQ]t[_-]*
-          key: ${{ runner.OS }}-${{ matrix.arch }}-libs-v2-${{ env.CACHE_KEY }}
-          restore-keys: ${{ runner.OS }}-${{ matrix.arch }}-libs-v2-
+          key: ${{ runner.OS }}-${{ matrix.arch }}-libs-v3-${{ env.CACHE_KEY }}
+          restore-keys: ${{ runner.OS }}-${{ matrix.arch }}-libs-v3-
 
       - name: Qt cache.
         id: cache-qt
@@ -135,8 +135,8 @@ jobs:
           path: |
             ${{ env.LibrariesPath }}\[qQ]t[_-]*
             ${{ env.LibrariesPath }}\cache_keys\[qQ]t[_-]*
-          key: ${{ runner.OS }}-${{ matrix.arch }}-${{ matrix.qt || 'qt' }}-v2-${{ env.CACHE_KEY }}
-          restore-keys: ${{ runner.OS }}-${{ matrix.arch }}-${{ matrix.qt || 'qt' }}-v2-
+          key: ${{ runner.OS }}-${{ matrix.arch }}-${{ matrix.qt || 'qt' }}-v3-${{ env.CACHE_KEY }}
+          restore-keys: ${{ runner.OS }}-${{ matrix.arch }}-${{ matrix.qt || 'qt' }}-v3-
 
       - name: Libraries.
         env:
@@ -146,6 +146,10 @@ jobs:
           powershell -Command "(Get-Content '%TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat' -Raw) -replace 'mingw-w64-x86_64-diffutils', 'diffutils' | Set-Content '%TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat' -NoNewline"
           if exist "%TBUILD%\%REPO_NAME%\Telegram\build\prepare\prepare.py" (
             powershell -Command "$p='%TBUILD%\%REPO_NAME%\Telegram\build\prepare\prepare.py'; (Get-Content $p -Raw) -replace 'mingw-w64-x86_64-diffutils', 'diffutils' | Set-Content $p -NoNewline"
+          )
+          powershell -Command "$files = Get-ChildItem '%TBUILD%\%REPO_NAME%\Telegram\build\prepare' -Recurse -Include *.bat,*.py,*.ps1; foreach ($f in $files) { $c = Get-Content $f.FullName -Raw; if ($c -match 'dav1d') { $n = $c -replace 'git clone -b 1\.5\.3 https://code\.videolan\.org/videolan/dav1d\.git', 'git clone --depth 1 https://code.videolan.org/videolan/dav1d.git'; if ($n -ne $c) { Set-Content $f.FullName $n -NoNewline } } }"
+          if exist "%TBUILD%\Libraries\win64\dav1d\include\compat\msvc\stdatomic.h" (
+            powershell -Command "$p='%TBUILD%\Libraries\win64\dav1d\include\compat\msvc\stdatomic.h'; $c=Get-Content $p -Raw; $c=$c -replace '#if __STDC_VERSION__.*', '#if 0'; Set-Content $p $c -NoNewline"
           )
           %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat skip-release silent ${{ matrix.qt }}
 
